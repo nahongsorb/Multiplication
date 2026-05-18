@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ฮีโร่สูตรคูณ ป.6</title>
+    <link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Mali', cursive;
+            background-color: #e0f7fa;
+            color: #333;
+            text-align: center;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #ff5252;
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+        p {
+            font-size: 18px;
+            color: #607d8b;
+        }
+        .btn {
+            padding: 12px 20px;
+            margin: 8px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 18px;
+            font-family: inherit;
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+        .btn:active {
+            transform: scale(0.95);
+        }
+        .btn-table {
+            background-color: #40c4ff;
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 4px #0091ea;
+        }
+        .btn-random {
+            background-color: #ff4081;
+            color: white;
+            font-weight: 600;
+            font-size: 20px;
+            box-shadow: 0 4px #c51162;
+            margin-top: 20px;
+        }
+        .btn-option {
+            background-color: #ffe57f;
+            color: #333;
+            font-size: 32px;
+            font-weight: bold;
+            width: 40%;
+            height: 80px;
+            margin: 10px 4%;
+            border-radius: 15px;
+            box-shadow: 0 6px #ffd54f;
+        }
+        .btn-home {
+            background-color: #b0bec5;
+            color: white;
+            box-shadow: 0 4px #78909c;
+            margin-top: 30px;
+        }
+        .btn-victory {
+            background-color: #4caf50;
+            color: white;
+            font-size: 24px;
+            box-shadow: 0 4px #388e3c;
+            margin-top: 20px;
+        }
+        #question {
+            font-size: 60px;
+            margin: 30px 0;
+            color: #2c3e50;
+            font-weight: bold;
+        }
+        .status-bar {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .badge {
+            font-size: 22px;
+            font-weight: bold;
+            display: inline-block;
+            padding: 10px 20px;
+            border-radius: 30px;
+        }
+        #score-badge {
+            color: #ff9800;
+            background: #fff3e0;
+        }
+        #timer-badge {
+            color: #d32f2f;
+            background: #ffebee;
+        }
+        .hidden {
+            display: none !important;
+        }
+        .grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        #feedback {
+            font-size: 24px;
+            font-weight: bold;
+            height: 35px;
+            margin-bottom: 10px;
+        }
+        .correct { color: #4caf50; }
+        .wrong { color: #f44336; }
+        
+        #victory-screen h2 {
+            color: #ff9800;
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+        .highlight-text {
+            color: #e91e63;
+            font-weight: bold;
+            font-size: 28px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>🦸‍♂️ ฮีโร่สูตรคูณ 🦸‍♀️</h1>
+        
+        <!-- หน้าเลือกแม่สูตรคูณ -->
+        <div id="selection-screen">
+            <p>เป้าหมาย: ทำคะแนนให้ถึง 1,000 ให้เร็วที่สุด!</p>
+            <div id="table-buttons" class="grid"></div>
+            <button class="btn btn-random" onclick="startGame('random')">🎲 สุ่มทุกแม่ (ท้าทายสุดๆ!)</button>
+        </div>
+
+        <!-- หน้าเล่นเกม -->
+        <div id="game-screen" class="hidden">
+            <div class="status-bar">
+                <div id="score-badge" class="badge">คะแนน: <span id="score">0</span> / 1000 🌟</div>
+                <div id="timer-badge" class="badge">เวลา: <span id="timer">00:00</span> ⏱️</div>
+            </div>
+            
+            <div id="feedback"></div>
+            <div id="question">2 x 2 = ?</div>
+            <div id="options" class="grid"></div>
+            
+            <button class="btn btn-home" onclick="showSelection()">🏠 เลิกเล่น/กลับหน้าหลัก</button>
+        </div>
+
+        <!-- หน้าจอชนะ (Victory) -->
+        <div id="victory-screen" class="hidden">
+            <h2>🎉 ยอดเยี่ยมมาก ฮีโร่! 🎉</h2>
+            <p>น้องทำคะแนนสะสมครบ 1,000 คะแนนแล้ว</p>
+            <p>ใช้เวลาปราบวายร้ายไปทั้งหมด: <br><span id="final-time" class="highlight-text"></span></p>
+            <button class="btn btn-victory" onclick="showSelection()">🏆 เล่นอีกครั้ง</button>
+        </div>
+    </div>
+
+    <script>
+        let currentTable = 2;
+        let score = 0;
+        let correctAnswer = 0;
+        let timerInterval;
+        let timeElapsed = 0; // เก็บเวลาเป็นวินาที
+
+        // สร้างปุ่มเลือกแม่ 2 ถึง 12 อัตโนมัติ
+        const tableButtonsDiv = document.getElementById('table-buttons');
+        for(let i = 2; i <= 12; i++) {
+            const btn = document.createElement('button');
+            btn.className = 'btn btn-table';
+            btn.innerText = `แม่ ${i}`;
+            btn.onclick = () => startGame(i);
+            tableButtonsDiv.appendChild(btn);
+        }
+
+        function formatTime(seconds) {
+            let mins = Math.floor(seconds / 60);
+            let secs = seconds % 60;
+            return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            timeElapsed = 0;
+            document.getElementById('timer').innerText = "00:00";
+            timerInterval = setInterval(() => {
+                timeElapsed++;
+                document.getElementById('timer').innerText = formatTime(timeElapsed);
+            }, 1000);
+        }
+
+        function startGame(table) {
+            currentTable = table;
+            score = 0;
+            document.getElementById('score').innerText = score;
+            document.getElementById('feedback').innerText = '';
+            
+            // สลับหน้าจอ
+            document.getElementById('selection-screen').classList.add('hidden');
+            document.getElementById('victory-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            
+            startTimer();
+            nextQuestion();
+        }
+
+        function showSelection() {
+            clearInterval(timerInterval);
+            document.getElementById('selection-screen').classList.remove('hidden');
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('victory-screen').classList.add('hidden');
+        }
+
+        function nextQuestion() {
+            let num1 = currentTable === 'random' ? Math.floor(Math.random() * 11) + 2 : currentTable;
+            let num2 = Math.floor(Math.random() * 12) + 1;
+            
+            correctAnswer = num1 * num2;
+            document.getElementById('question').innerText = `${num1} x ${num2} = ?`;
+            
+            let options = [correctAnswer];
+            while(options.length < 4) {
+                let offset = Math.floor(Math.random() * 21) - 10;
+                let wrongAnswer = correctAnswer + offset;
+                
+                if(wrongAnswer > 0 && !options.includes(wrongAnswer) && offset !== 0) {
+                    options.push(wrongAnswer);
+                }
+            }
+            
+            options.sort(() => Math.random() - 0.5);
+            
+            const optionsDiv = document.getElementById('options');
+            optionsDiv.innerHTML = '';
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'btn btn-option';
+                btn.innerText = opt;
+                
+                // ป้องกันการกดรัวๆ ซ้ำๆ 
+                btn.onclick = function() {
+                    let allButtons = document.querySelectorAll('.btn-option');
+                    allButtons.forEach(b => b.disabled = true);
+                    checkAnswer(opt);
+                };
+                optionsDiv.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selected) {
+            const feedbackDiv = document.getElementById('feedback');
+            
+            if(selected === correctAnswer) {
+                score += 10; // ได้ 10 คะแนนต่อข้อ
+                feedbackDiv.innerText = '✨ เก่งมาก! ถูกต้องครับ ✨';
+                feedbackDiv.className = 'correct';
+            } else {
+                if(score > 0) score -= 5; // หัก 5 คะแนนถ้าตอบผิด
+                feedbackDiv.innerText = `❌ ผิดครับ! คำตอบที่ถูกคือ ${correctAnswer}`;
+                feedbackDiv.className = 'wrong';
+            }
+            
+            document.getElementById('score').innerText = score;
+            
+            // ตรวจสอบว่าถึง 1,000 คะแนนหรือยัง
+            if (score >= 1000) {
+                clearInterval(timerInterval); // หยุดเวลา
+                document.getElementById('score').innerText = "1000"; // ป้องกันคะแนนเกิน
+                
+                setTimeout(() => {
+                    document.getElementById('game-screen').classList.add('hidden');
+                    document.getElementById('victory-screen').classList.remove('hidden');
+                    
+                    // แสดงเวลาทั้งหมดที่ใช้ไป
+                    let finalMins = Math.floor(timeElapsed / 60);
+                    let finalSecs = timeElapsed % 60;
+                    let timeString = "";
+                    if(finalMins > 0) timeString += `${finalMins} นาที `;
+                    timeString += `${finalSecs} วินาที`;
+                    
+                    document.getElementById('final-time').innerText = timeString;
+                }, 1000);
+                return; // จบการทำงาน ไม่เรียกข้อต่อไป
+            }
+            
+            // หากคะแนนยังไม่ถึง 1,000 ให้ไปข้อต่อไป
+            setTimeout(() => {
+                feedbackDiv.innerText = '';
+                nextQuestion();
+            }, 1200);
+        }
+    </script>
+</body>
+</html>
